@@ -1,5 +1,13 @@
 # Chasum — Latest Development Handoff
 
+## N02 exact-source release authorized — 2026-12-04
+
+Darshan authorized governed publication, protected merge integration, exact-SHA registration, Production release and verified code rollback for 85ad67481da96c89fa2b3271336f57fc690eea60 (tree f119fe9b868ef0bcc5e70479683ccc6365e80706). This supersedes older publication/release holds only for this six-file candidate. Private automated and technician Reception acceptance is complete; private records remain private. The observations do not establish atomic or exactly-once payment safety.
+
+Integration preserves current main ea0208e6f9c528cc82807d9eed09f305e9dd2e9d and the accepted candidate as merge parents. Main's stricter payment-currency validation and invoice-failure regressions remain intact. Only the candidate SHA is registered, through 2026-12-05T15:16:49.832Z; the previous registry entry is retained. The integration head is not the Production release source.
+
+Next: required Quality, Vercel and Competitive Product Gate checks, protected merge, then Issue #136 release-production.yml from trusted main with the exact candidate SHA and normal production-release Environment approval. New-source hosted checks/build and Production verification are pending. Historical proof 45928994374 covers a different source. No workflow/security-rule change is included. Freshly reverify rollback deployment dpl_Gs291Rjqc3NXqHgFACeqqVeeWwZy / ab4e41f530d2a2da65bda429407e0f84446f9fac before release. Preserve financial records; separate financial-data, tax, deposit and billing holds remain unchanged.
+
 **Updated:** 2026-11-14 (America/Toronto), controlled PR #191 integration recovery; local validation PASS, exact-source hosted acceptance pending.
 
 ## PR #191 final integration recovery — 2026-11-14

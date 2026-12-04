@@ -1,5 +1,10 @@
 # Chasum Changelog
 
+## 2026-12-04 — N02 exact-source release preparation
+
+- Preserve accepted amount editing and trusted Business currency for payment/invoice creation at 85ad67481da96c89fa2b3271336f57fc690eea60; private automated and technician acceptance is complete.
+- Integrate by merge ancestry while retaining main's stricter currency guards and all invoice-failure tests. Register only the accepted SHA with bounded expiry. Production outcome remains pending the existing Issue #136 workflow and protected Environment gate; no database or provider changes.
+
 ## 2026-11-14 — PR #191 final integration recovery
 
 - Integrated verified main `85c29d3` into existing tax head `39709ba` as a genuine two-parent candidate; resolved only the three continuity-document conflicts and retained both tax decisions and accepted GVM-N02 completion.
