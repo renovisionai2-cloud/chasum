@@ -50,6 +50,7 @@ function canonicalAppointment(overrides: Row = {}): Row {
 }
 
 function createDb(opts?: {
+  businessCurrency?: string;
   appointment?: Row;
   existingInvoice?: Row;
   existingLines?: Row[];
@@ -70,7 +71,7 @@ function createDb(opts?: {
       { id: CUSTOMER_ID, name: "Darshan Phase 5 Test", email: "customer@example.invalid", phone: null },
     ],
     businesses: [
-      { id: BUSINESS_ID, name: "Chasum HQ — Main", email: null, phone: null },
+      { id: BUSINESS_ID, name: "Chasum HQ — Main", email: null, phone: null, currency: opts?.businessCurrency ?? "usd" },
     ],
   };
   let invoiceCount = 0;
@@ -505,5 +506,19 @@ describe("Phase A invoice failure contracts", () => {
     const result = await createInvoiceForAppointment({ businessId: BUSINESS_ID, appointmentId: APPOINTMENT_ID });
     expect(result).toMatchObject({ invoice: null, existingInvoiceUnverified: true, error: expect.stringContaining("Existing invoice needs review") });
     expect(invoicePayload(db)).toBeUndefined();
+  });
+});
+
+describe("new appointment invoice trusted Business currency", () => {
+  it.each([
+    ["cad", undefined], ["usd", undefined], ["cad", "usd"], ["usd", "cad"],
+  ])("uses Business %s despite extra caller currency %s", async (currency, callerCurrency) => {
+    const db = createDb({ businessCurrency: currency });
+    const input = { businessId: BUSINESS_ID, appointmentId: APPOINTMENT_ID, currency: callerCurrency };
+    const result = await createInvoiceForAppointment(input);
+    expect(invoicePayload(db)).toMatchObject({
+      currency, subtotal_cents: 10000, tax_cents: 1300, total_cents: 11300, balance_cents: 11300,
+    });
+    expect(result.invoice).toMatchObject({ currency, totalCents: 11300, balanceCents: 11300 });
   });
 });
