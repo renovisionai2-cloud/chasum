@@ -528,6 +528,7 @@ export async function createAppointment(
             customerId,
             appointmentId,
             amountCents: paymentAmountCents,
+            currency: business.currency ?? "usd",
             method,
             kind,
             description: [

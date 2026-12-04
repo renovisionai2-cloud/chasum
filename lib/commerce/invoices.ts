@@ -121,7 +121,7 @@ export async function createInvoiceForAppointment(input: {
       .maybeSingle(),
     supabase
       .from("businesses")
-      .select("name, email, phone")
+      .select("name, email, phone, currency")
       .eq("id", input.businessId)
       .maybeSingle(),
   ]);
@@ -170,6 +170,7 @@ export async function createInvoiceForAppointment(input: {
       customer_id: appt.customer_id,
       appointment_id: input.appointmentId,
       invoice_number: invoiceNumber,
+      currency: businessRow?.currency ?? "usd",
       status,
       issue_date: issueDate,
       due_date: dueDate,
