@@ -1,5 +1,9 @@
 # Chasum Changelog
 
+## GVM-TZ01 — 2026-12-25
+
+Studio timezone correction submitted for verification. See [booking evidence](reviews/gvm-tz01-booking-timezone.md). Replacement reminders after rescheduling remain open. No Production change.
+
 ## 2026-12-04 — N02 exact-source release preparation
 
 - Preserve accepted amount editing and trusted Business currency for payment/invoice creation at 85ad67481da96c89fa2b3271336f57fc690eea60; private automated and technician acceptance is complete.

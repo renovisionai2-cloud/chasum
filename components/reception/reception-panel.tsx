@@ -52,6 +52,7 @@ type ReceptionPanelProps = {
   scope: LocationScope;
   taxRates?: TaxRate[];
   currency?: string | null;
+  timezone?: string | null;
   insights: DashboardInsight[];
   waitlist?: WaitlistEntry[];
   open: boolean;
@@ -77,6 +78,7 @@ export function ReceptionPanel({
   scope,
   taxRates = [],
   currency = "usd",
+  timezone,
   insights,
   waitlist = [],
   open,
@@ -283,6 +285,7 @@ export function ReceptionPanel({
                 locations={locations}
                 taxRates={taxRates}
                 currency={currency}
+                timezone={timezone}
                 preselectedCustomerId={selected?.id}
                 defaultSlotIso={slotDefaults.start}
                 defaultServiceId={slotDefaults.serviceId}

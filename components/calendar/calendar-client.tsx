@@ -106,6 +106,8 @@ type CalendarClientProps = {
   currency?: string | null;
   taxRates?: TaxRate[];
   timezone?: string | null;
+  /** Separate from the current calendar scope zone for new location choices. */
+  businessTimezone?: string | null;
   /** Booking start-time interval (minutes) from location/business settings. */
   appointmentIntervalMinutes?: number;
   scope: LocationScope;
@@ -128,6 +130,7 @@ export function CalendarClient({
   currency = null,
   taxRates = [],
   timezone = null,
+  businessTimezone = null,
   appointmentIntervalMinutes = DEFAULT_BOOKING_INTERVAL_MINUTES,
   scope,
 }: CalendarClientProps) {
@@ -697,6 +700,7 @@ export function CalendarClient({
             scope={scope}
             taxRates={taxRates}
             currency={currency}
+            timezone={businessTimezone ?? timezone}
             insights={insights}
             waitlist={waitlist}
             open={panelOpen}
@@ -778,12 +782,7 @@ export function CalendarClient({
         channel={showReceptionPanel ? "reception" : "staff"}
         currency={currency}
         taxRates={taxRates}
-        timezone={
-          timezone ??
-          locations.find((l) => l.is_default)?.timezone ??
-          locations[0]?.timezone ??
-          null
-        }
+        timezone={businessTimezone ?? timezone}
         forceQuickAddCustomer={forceQuickAddCustomer}
         onSuccess={refresh}
       />
