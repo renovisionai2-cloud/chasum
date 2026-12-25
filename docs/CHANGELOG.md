@@ -1,5 +1,9 @@
 # Chasum Changelog
 
+## GVM-TZ01 — 2026-12-25
+
+Studio timezone correction submitted for verification. See [booking evidence](reviews/gvm-tz01-booking-timezone.md). Replacement reminders after rescheduling remain open. No Production change.
+
 ## 2026-10-27 — M1C Reception-compatible LOCAL candidate
 
 - Reuse the governed Account avatar/Sheet presentation with the unchanged canonical Sign out form, pending indication and synchronous local repeat protection.

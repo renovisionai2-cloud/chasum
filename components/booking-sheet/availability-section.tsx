@@ -6,7 +6,7 @@ import {
 } from "@/components/scheduling/available-time-selector";
 import { Button } from "@/components/ui/button";
 import type { BookingSheetAvailability } from "@/lib/actions/booking-sheet";
-import { formatTime, parseISO } from "@/lib/calendar/utils";
+import { formatBusinessTime } from "@/lib/locale";
 import { AlertTriangle, CalendarDays, Loader2, UserRound } from "lucide-react";
 import { forwardRef, useImperativeHandle, useRef } from "react";
 
@@ -16,6 +16,7 @@ function slotKey(iso: string | null | undefined): string {
 }
 
 type AvailabilitySectionProps = {
+  timezone: string;
   loading: boolean;
   availability: BookingSheetAvailability | null;
   selectedSlot: string | null;
@@ -35,6 +36,7 @@ export const AvailabilitySection = forwardRef<
   AvailabilitySectionProps
 >(function AvailabilitySection(
   {
+    timezone,
     loading,
     availability,
     selectedSlot,
@@ -89,7 +91,7 @@ export const AvailabilitySection = forwardRef<
           <div>
             <p className="font-medium">Selected time needs an update</p>
             <p className="mt-0.5 text-xs opacity-90">
-              {formatTime(parseISO(selectedSlot))} is still selected but is not
+              {formatBusinessTime(selectedSlot, { timezone })} is still selected but is not
               currently available. Choose another time below.
             </p>
           </div>
@@ -111,6 +113,7 @@ export const AvailabilitySection = forwardRef<
 
       {!loading && slots.length > 0 ? (
         <AvailableTimeSelector
+          timezone={timezone}
           ref={timeRef}
           slots={slots.map((s) => ({ start: s.start }))}
           selectedStart={selectedSlot}
@@ -120,7 +123,7 @@ export const AvailabilitySection = forwardRef<
           forceExpanded={Boolean(selectedSlot && !selectedSlotValid)}
           selectedInvalidHint={
             selectedSlot && !selectedInDay
-              ? `${formatTime(parseISO(selectedSlot))} is already booked or unavailable. Choose another time.`
+              ? `${formatBusinessTime(selectedSlot, { timezone })} is already booked or unavailable. Choose another time.`
               : null
           }
         />

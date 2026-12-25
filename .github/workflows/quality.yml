@@ -39,11 +39,14 @@ jobs:
       - name: Test release controls
         run: node --test tests/release-control/*.test.mjs
 
+      - name: Build application assets
+        run: npm run build
+
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Install Chromium
-        run: npx playwright install chromium --with-deps
+      - name: Install Chromium and WebKit
+        run: npx playwright install chromium webkit --with-deps
 
       - name: Test
         run: npm run test

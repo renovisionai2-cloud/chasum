@@ -1,5 +1,9 @@
 # Chasum — Latest Development Handoff
 
+## GVM-TZ01 — 2026-12-25
+
+Studio timezone correction submitted for verification. See [booking evidence](../reviews/gvm-tz01-booking-timezone.md). Replacement reminders after rescheduling remain open. No Production change.
+
 ## Local M1C / Reception account candidate — 2026-10-27
 
 Darshan authorized one separate LOCAL descendant of audited Reception `d3b20b5445baa40c2aa6bb0fb0e375c1ee55bc00`, on `codex/m1c-reception-account-local`. Only `components/dashboard/sidebar.tsx` changes in application source. Bounded PR #128 AccountControl presentation is reused with canonical-form pending/repeat protection; the mobile navigation drawer gains priority over bottom navigation, safe-area/dynamic-height handling, visible Close contrast, focus containment/return, background inertness and desktop-resize cleanup. The audited shared Sheet, Auth action, Calendar, Booking/#135, Notes, Morning Brief, Preview footer and backend/financial paths remain unchanged.

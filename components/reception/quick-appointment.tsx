@@ -52,7 +52,9 @@ import type {
   StaffWithServices,
 } from "@/lib/types/booking";
 import { useToast } from "@/providers/toast-provider";
-import { format, parseISO } from "date-fns";
+import { calendarDateInTimezone } from "@/lib/business/datetime";
+import { formatBusinessDate, formatBusinessTime, getBusinessTimezone } from "@/lib/locale";
+import { timezoneLabel } from "@/lib/constants/timezones";
 import { CheckCircle2, UserRound } from "lucide-react";
 import {
   useActionState,
@@ -70,6 +72,8 @@ type QuickAppointmentProps = {
   locations: Location[];
   taxRates?: TaxRate[];
   currency?: string | null;
+  /** Business fallback; the chosen location owns appointment wall time. */
+  timezone?: string | null;
   preselectedCustomerId?: string | null;
   defaultSlotIso?: string | null;
   defaultServiceId?: string | null;
@@ -117,6 +121,7 @@ export function QuickAppointmentForm({
   locations,
   taxRates = [],
   currency = "usd",
+  timezone,
   preselectedCustomerId,
   defaultSlotIso,
   defaultServiceId,
@@ -169,6 +174,9 @@ export function QuickAppointmentForm({
     null,
   );
   const locationId = locationOverride ?? preferredLocation;
+  const bookingTimezone = getBusinessTimezone({
+    locationTimezone: locations.find((l) => l.id === locationId)?.timezone, timezone,
+  });
   const staffId = locationId ? (staffOverride ?? preferredStaff) : "";
   const activeServices = (locationId ? filterServicesOfferedAtLocation(services, locationId) : [])
     .filter((service) => service.is_active);
@@ -177,8 +185,8 @@ export function QuickAppointmentForm({
     ?? activeServices[0]?.id ?? "";
   const [date, setDate] = useState(
     walkInMode || !defaultSlotIso
-      ? format(new Date(), "yyyy-MM-dd")
-      : format(new Date(defaultSlotIso), "yyyy-MM-dd"),
+      ? calendarDateInTimezone(new Date(), bookingTimezone)
+      : calendarDateInTimezone(defaultSlotIso, bookingTimezone),
   );
   const [slot, setSlot] = useState<string | null>(
     walkInMode ? null : (defaultSlotIso ?? null),
@@ -382,7 +390,7 @@ export function QuickAppointmentForm({
     }
     if (state.success) {
       const when = slot
-        ? format(parseISO(slot), "EEE, MMM d · h:mm a")
+        ? `${formatBusinessDate(slot, { timezone: bookingTimezone }, { weekday: "short", month: "short", day: "numeric" })} · ${formatBusinessTime(slot, { timezone: bookingTimezone })} · Studio time: ${timezoneLabel(bookingTimezone)} (${bookingTimezone})`
         : "appointment";
       const serviceLabel = selectedService?.name ?? "Service";
       const staffLabel = selectedStaff?.name ?? null;
@@ -1092,6 +1100,7 @@ export function QuickAppointmentForm({
 
         {locationId && serviceId ? (
           <SlotPicker
+            timezone={bookingTimezone}
             serviceId={serviceId}
             staffId={activeStaffId || "unassigned"}
             date={date}
@@ -1115,6 +1124,7 @@ export function QuickAppointmentForm({
         )}
 
         <BookingSummaryCard
+          timezone={bookingTimezone}
           startIso={slot}
           durationMinutes={resolvedQaDuration.minutes}
           serviceName={selectedService?.name ?? null}

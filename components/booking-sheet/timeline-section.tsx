@@ -2,9 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import type { getBookingSheetCustomerSnapshot } from "@/lib/actions/booking-sheet";
-import { formatTime, parseISO } from "@/lib/calendar/utils";
+import { parseISO } from "@/lib/calendar/utils";
 import type { AppointmentWithRelations } from "@/lib/types/booking";
 import { format } from "date-fns";
+import { formatBusinessDate, formatBusinessTime } from "@/lib/locale";
 import { Loader2, MessageSquare } from "lucide-react";
 import Link from "next/link";
 
@@ -13,6 +14,7 @@ type Snapshot = NonNullable<
 >;
 
 type TimelineSectionProps = {
+  timezone: string;
   appointment: AppointmentWithRelations | null | undefined;
   snapshot: Snapshot | null;
   loading: boolean;
@@ -20,6 +22,7 @@ type TimelineSectionProps = {
 };
 
 export function TimelineSection({
+  timezone,
   appointment,
   snapshot,
   loading,
@@ -58,9 +61,9 @@ export function TimelineSection({
           <li>
             <p className="font-medium">This appointment</p>
             <p className="text-muted-foreground">
-              {format(parseISO(appointment.start_time), "EEE, MMM d")} ·{" "}
-              {formatTime(parseISO(appointment.start_time))} –{" "}
-              {formatTime(parseISO(appointment.end_time))} ·{" "}
+              {formatBusinessDate(appointment.start_time, { timezone }, { weekday: "short", month: "short", day: "numeric" })} ·{" "}
+              {formatBusinessTime(appointment.start_time, { timezone })} –{" "}
+              {formatBusinessTime(appointment.end_time, { timezone })} ·{" "}
               <span className="capitalize">
                 {appointment.status.replace("_", " ")}
               </span>

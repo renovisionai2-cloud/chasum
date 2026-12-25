@@ -1,10 +1,10 @@
 "use client";
 
-import { formatTime, parseISO } from "@/lib/calendar/utils";
+import { parseISO } from "@/lib/calendar/utils";
+import { formatBusinessDate, formatBusinessTime, getBusinessTimezone } from "@/lib/locale";
 import { timezoneLabel } from "@/lib/constants/timezones";
 import { cn } from "@/lib/utils";
 import { CalendarClock } from "lucide-react";
-import { format } from "date-fns";
 
 export type BookingSummaryCardProps = {
   startIso: string | null;
@@ -48,6 +48,7 @@ export function BookingSummaryCard({
     );
   }
 
+  const zone = getBusinessTimezone({ timezone });
   const start = parseISO(startIso);
   const mins =
     durationMinutes != null && durationMinutes >= 5
@@ -79,11 +80,11 @@ export function BookingSummaryCard({
             <p className="mt-0.5 truncate text-sm font-semibold">{serviceName}</p>
           ) : null}
           <p className="mt-0.5 text-sm font-medium">
-            {format(start, "EEEE, MMMM d, yyyy")}
+            {formatBusinessDate(start, { timezone: zone }, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
           </p>
           <p className="text-sm tabular-nums text-foreground">
-            {formatTime(start)}
-            {end ? `–${formatTime(end)}` : null}
+            {formatBusinessTime(start, { timezone: zone })}
+            {end ? `–${formatBusinessTime(end, { timezone: zone })}` : null}
             {mins != null && !compact ? (
               <span className="ml-2 text-xs font-normal text-muted-foreground">
                 {mins} min
@@ -93,9 +94,9 @@ export function BookingSummaryCard({
           <div className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
             {customerName ? <p>Customer · {customerName}</p> : null}
             {locationName ? <p>{locationName}</p> : null}
+            <p className="break-words">Studio time · {timezoneLabel(zone)} ({zone})</p>
             <p>
               Employee · {employeeLabel}
-              {timezone ? ` · ${timezoneLabel(timezone)}` : null}
             </p>
           </div>
         </div>
