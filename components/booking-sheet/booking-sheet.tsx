@@ -55,8 +55,10 @@ import {
   durationFromAppointmentTimes,
   resolveBookingDuration,
 } from "@/lib/booking/resolved-duration";
-import { calendarDateInTimezone } from "@/lib/business/datetime";
-import { formatTime, parseISO } from "@/lib/calendar/utils";
+import { addCalendarDays, calendarDateInTimezone, hourInBusinessTimezone } from "@/lib/business/datetime";
+import { formatBusinessDate, formatBusinessTime, getBusinessTimezone } from "@/lib/locale";
+import { timezoneLabel } from "@/lib/constants/timezones";
+import { parseISO } from "@/lib/calendar/utils";
 import { resolveBookingFinancials } from "@/lib/commerce/booking-financials";
 import { resolveEditBookingPaymentSummary } from "@/lib/commerce/edit-booking-payment-summary";
 import { formatMoneyCents } from "@/lib/commerce/money";
@@ -74,7 +76,6 @@ import type {
 } from "@/lib/types/booking";
 import { useFormAction } from "@/hooks/use-form-action";
 import { useToast } from "@/providers/toast-provider";
-import { addDays, format } from "date-fns";
 import Link from "next/link";
 import {
   useActionState,
@@ -112,7 +113,7 @@ export type BookingSheetProps = {
   currency?: string | null;
   /** Active tax catalog for pricing. */
   taxRates?: TaxRate[];
-  /** Location/business timezone for the Selected Appointment banner. */
+  /** Business timezone fallback; the selected location takes precedence. */
   timezone?: string | null;
   /** Open straight into the quick-add customer form (e.g. from Summer / Reception). */
   forceQuickAddCustomer?: boolean;
@@ -122,10 +123,7 @@ function slotDateInBusinessTimezone(
   iso: string,
   timeZone: string | null | undefined,
 ): string {
-  const zoned = calendarDateInTimezone(iso, timeZone);
-  if (zoned) return zoned;
-  // Last resort: noon-anchor local format (avoid UTC date-only parse).
-  return format(parseISO(iso), "yyyy-MM-dd");
+  return calendarDateInTimezone(iso, getBusinessTimezone({ timezone: timeZone }));
 }
 
 function slotKey(iso: string | null | undefined): string {
@@ -204,20 +202,16 @@ function BookingSheetSession({
       ? appointment.start_time
       : (draftStart ?? defaultDate?.toISOString() ?? null);
 
-    const zone =
-      timezone ??
-      locations.find((l) => l.id === (appointment?.location_id ?? ""))
-        ?.timezone ??
-      locations.find((l) => l.is_default)?.timezone ??
-      locations[0]?.timezone ??
-      null;
-
     const locationId = resolveBookingLocationId({
       locations,
       appointmentLocationId: appointment?.location_id,
       draftLocationId: !appointment ? draft?.locationId : null,
       scope,
       preferenceLocationId: prefs.locationId,
+    });
+    const zone = getBusinessTimezone({
+      locationTimezone: locations.find((l) => l.id === locationId)?.timezone,
+      timezone,
     });
 
     const locationServices = (locationId ? filterServicesOfferedAtLocation(services, locationId) : []).filter(
@@ -297,7 +291,7 @@ function BookingSheetSession({
         ? draft.date
         : initialStart
           ? slotDateInBusinessTimezone(initialStart, zone)
-          : format(new Date(), "yyyy-MM-dd");
+          : calendarDateInTimezone(new Date(), zone);
 
     return {
       serviceId,
@@ -475,6 +469,12 @@ function BookingSheetSession({
   const selectedService = services.find((s) => s.id === serviceId);
   const selectedPackage = packages.find((p) => p.id === packageId);
   const selectedLocation = locations.find((l) => l.id === locationId);
+  const bookingTimezone = getBusinessTimezone({ locationTimezone: selectedLocation?.timezone, timezone });
+  const originalTimezone = getBusinessTimezone({
+    locationTimezone: locations.find((l) => l.id === appointment?.location_id)?.timezone, timezone,
+  });
+  const dateLabel = (iso: string, zone = bookingTimezone) => formatBusinessDate(iso, { timezone: zone }, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const timeLabel = (iso: string | Date, zone = bookingTimezone) => formatBusinessTime(iso, { timezone: zone });
 
   const appointmentDuration = appointment
     ? durationFromAppointmentTimes(
@@ -804,7 +804,7 @@ function handleStaffChange(id: string) {
 
   function summerAfternoon() {
     const afternoon = (availability?.slots ?? []).find((s) => {
-      const h = parseISO(s.start).getHours();
+      const h = hourInBusinessTimezone(new Date(s.start), { timezone: bookingTimezone });
       return h >= 12 && h < 18;
     });
     if (afternoon) {
@@ -827,7 +827,7 @@ function handleStaffChange(id: string) {
   }
 
   function summerTomorrowMorning() {
-    const tomorrow = format(addDays(new Date(`${date}T12:00:00`), 1), "yyyy-MM-dd");
+    const tomorrow = addCalendarDays(date, 1);
     setDate(tomorrow);
     setSlot(null);
     toast("Moved to tomorrow — pick a morning slot when openings load.", "success");
@@ -1173,7 +1173,7 @@ function handleStaffChange(id: string) {
           onDurationChange={handleDurationOverride}
           onStatusChange={setStatus}
           onNotesChange={setNotes}
-          minDate={format(new Date(), "yyyy-MM-dd")}
+          minDate={calendarDateInTimezone(new Date(), bookingTimezone)}
           locked={isCancelled}
           allowDurationOverride={!isCancelled}
         />
@@ -1186,6 +1186,7 @@ function handleStaffChange(id: string) {
         ) : (
           <>
         <AvailabilitySection
+          timezone={bookingTimezone}
           ref={availabilityRef}
           loading={availLoading}
           availability={availability}
@@ -1211,11 +1212,11 @@ function handleStaffChange(id: string) {
                 Current appointment
               </p>
               <p className="mt-1 text-sm font-medium">
-                {format(parseISO(appointment.start_time), "EEEE, MMMM d, yyyy")}
+                {dateLabel(appointment.start_time, originalTimezone)}
               </p>
               <p className="text-sm tabular-nums text-muted-foreground">
-                {formatTime(parseISO(appointment.start_time))}–
-                {formatTime(parseISO(appointment.end_time))}
+                {timeLabel(appointment.start_time, originalTimezone)}–
+                {timeLabel(appointment.end_time, originalTimezone)}
               </p>
               <Button
                 type="button"
@@ -1227,7 +1228,7 @@ function handleStaffChange(id: string) {
                   setDate(
                     slotDateInBusinessTimezone(
                       appointment.start_time,
-                      timezone ?? selectedLocation?.timezone ?? null,
+                      bookingTimezone,
                     ),
                   );
                   setDurationOverride(null);
@@ -1241,12 +1242,12 @@ function handleStaffChange(id: string) {
                 Proposed change
               </p>
               <p className="mt-1 text-sm font-medium">
-                {format(parseISO(slot), "EEEE, MMMM d, yyyy")}
+                {dateLabel(slot)}
               </p>
               <p className="text-sm tabular-nums">
-                {formatTime(parseISO(slot))}
+                {timeLabel(slot)}
                 {durationMinutes != null
-                  ? `–${formatTime(
+                  ? `–${timeLabel(
                       new Date(
                         parseISO(slot).getTime() + durationMinutes * 60_000,
                       ),
@@ -1273,7 +1274,7 @@ function handleStaffChange(id: string) {
                 null)
               : null
           }
-          timezone={timezone ?? selectedLocation?.timezone ?? null}
+          timezone={bookingTimezone}
           slotConflict={
             isCancelled
               ? null
@@ -1308,12 +1309,12 @@ function handleStaffChange(id: string) {
                 ? selectedPackage.name
                 : (selectedService?.name ?? "Appointment")
             }
-            dateLabel={format(parseISO(slot), "EEEE, MMMM d, yyyy")}
-            timeLabel={`${formatTime(parseISO(slot))}–${formatTime(
+            dateLabel={dateLabel(slot)}
+            timeLabel={`${timeLabel(slot)}–${timeLabel(
               new Date(
                 parseISO(slot).getTime() + durationMinutes * 60_000,
               ),
-            )}`}
+            )} · Studio time: ${timezoneLabel(bookingTimezone)} (${bookingTimezone})`}
             locationName={selectedLocation?.name ?? null}
             employeeName={
               activeStaffId
@@ -1371,6 +1372,7 @@ function handleStaffChange(id: string) {
         ) : null}
 
         <TimelineSection
+          timezone={originalTimezone}
           appointment={appointment}
           snapshot={activeSnapshot}
           loading={snapshotLoading}

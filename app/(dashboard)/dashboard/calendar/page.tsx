@@ -147,6 +147,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
         currency={business.currency ?? "usd"}
         taxRates={taxRates.filter((t) => t.is_active)}
         timezone={timezone}
+        businessTimezone={business.timezone}
         appointmentIntervalMinutes={appointmentIntervalMinutes}
         scope={scope}
       />

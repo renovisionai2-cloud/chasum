@@ -44,6 +44,7 @@ type ReceptionWorkspaceProps = {
   currency?: string | null;
   taxRates?: TaxRate[];
   timezone?: string | null;
+  businessTimezone?: string | null;
   appointmentIntervalMinutes?: number;
   scope: LocationScope;
 };
@@ -65,6 +66,7 @@ export function ReceptionWorkspace({
   currency = null,
   taxRates = [],
   timezone = null,
+  businessTimezone = null,
   appointmentIntervalMinutes = DEFAULT_BOOKING_INTERVAL_MINUTES,
   scope,
 }: ReceptionWorkspaceProps) {
@@ -87,6 +89,7 @@ export function ReceptionWorkspace({
         currency={currency}
         taxRates={taxRates}
         timezone={timezone}
+        businessTimezone={businessTimezone}
         appointmentIntervalMinutes={appointmentIntervalMinutes}
         scope={scope}
       />

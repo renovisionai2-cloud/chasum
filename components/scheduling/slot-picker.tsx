@@ -5,10 +5,12 @@ import {
   type AvailableTimeSelectorHandle,
 } from "@/components/scheduling/available-time-selector";
 import { DateField } from "@/components/ui/date-field";
-import { format } from "date-fns";
+import { calendarDateInTimezone } from "@/lib/business/datetime";
+import { getBusinessTimezone } from "@/lib/locale";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 type SlotPickerProps = {
+  timezone?: string;
   serviceId: string;
   staffId: string;
   date: string;
@@ -36,6 +38,7 @@ function cacheKey(
 }
 
 export function SlotPicker({
+  timezone,
   serviceId,
   staffId,
   date,
@@ -44,9 +47,10 @@ export function SlotPicker({
   onSelectSlot,
   loadSlots,
   excludeAppointmentId,
-  minDate = format(new Date(), "yyyy-MM-dd"),
+  minDate,
   selectedInvalidHint = null,
 }: SlotPickerProps) {
+  const zone = getBusinessTimezone({ timezone });
   const [loadingSlots, startTransition] = useTransition();
   const [slots, setSlots] = useState<string[]>([]);
   const cacheRef = useRef<Map<string, string[]>>(new Map());
@@ -94,13 +98,14 @@ export function SlotPicker({
         name="date"
         label="Date"
         value={date}
-        min={minDate}
+        min={minDate ?? calendarDateInTimezone(new Date(), zone)}
         required
         onChange={onDateChange}
         onAfterSelect={() => timeRef.current?.focus()}
       />
 
       <AvailableTimeSelector
+        timezone={zone}
         ref={timeRef}
         slots={slots.map((start) => ({ start }))}
         selectedStart={selectedSlot}

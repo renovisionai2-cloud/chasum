@@ -1,9 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { groupSlotsByTimeOfDay } from "@/lib/booking/time-groups";
+import { groupSlotsByTimeOfDay, timeOfDayGroupId } from "@/lib/booking/time-groups";
 import { formatBusinessTime } from "@/lib/locale";
 import { formatTime, parseISO } from "@/lib/calendar/utils";
+import { timezoneLabel } from "@/lib/constants/timezones";
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
@@ -116,6 +117,11 @@ export const AvailableTimeSelector = forwardRef<
       <p className="text-sm font-medium" id={`${panelId}-label`}>
         Available time
       </p>
+      {timezone ? (
+        <p className="break-words text-xs text-muted-foreground" data-testid="studio-timezone">
+          Studio time · {timezoneLabel(timezone)} ({timezone})
+        </p>
+      ) : null}
 
       <button
         ref={triggerRef}
@@ -207,7 +213,7 @@ export const AvailableTimeSelector = forwardRef<
                     variant="ghost"
                     className="ml-auto h-7 px-2 text-xs"
                     onClick={() => {
-                      const group = timeOfDayFromIso(selectedStart);
+                      const group = timeOfDayGroupId(selectedStart, timezone);
                       setJumpTo(group);
                     }}
                   >
@@ -285,14 +291,3 @@ export const AvailableTimeSelector = forwardRef<
     </div>
   );
 });
-
-function timeOfDayFromIso(iso: string): "morning" | "afternoon" | "evening" {
-  try {
-    const hour = parseISO(iso).getHours();
-    if (hour < 12) return "morning";
-    if (hour < 17) return "afternoon";
-    return "evening";
-  } catch {
-    return "afternoon";
-  }
-}

@@ -1,5 +1,9 @@
 # Chasum — Current Project State
 
+## GVM-TZ01 — 2026-12-25
+
+Studio timezone correction submitted for verification. See [booking evidence](reviews/gvm-tz01-booking-timezone.md). Replacement reminders after rescheduling remain open. No Production change.
+
 ## N02 exact-source release authorized — 2026-12-04
 
 Darshan authorized governed publication, protected merge integration, exact-SHA registration, Production release and verified code rollback for 85ad67481da96c89fa2b3271336f57fc690eea60 (tree f119fe9b868ef0bcc5e70479683ccc6365e80706). This supersedes older publication/release holds only for this six-file candidate. Private automated and technician Reception acceptance is complete; private records remain private. The observations do not establish atomic or exactly-once payment safety.
