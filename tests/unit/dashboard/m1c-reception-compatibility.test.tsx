@@ -152,29 +152,35 @@ function emitTeardown(event: TeardownEvent, startedAt: number) {
   } catch { /* Diagnostics must not replace the original cleanup outcome. */ }
 }
 
+// Playwright 1.61 allows 30s for graceful browser exit before terminating
+// the child. Vitest’s default 10s hook can end before that cleanup finishes.
+// All contexts have their own finally blocks. Close the independent resources
+// together and require every close to settle before writing success evidence.
 afterAll(async () => {
   const startedAt = performance.now();
-  for (const [engine, browser] of Object.entries(browsers)) {
-    const component = engine === "chromium" ? "CHROMIUM" : "WEBKIT";
+  async function close(component: "CHROMIUM" | "WEBKIT" | "VITE", stop: () => Promise<void>) {
     emitTeardown(`${component}_CLOSE_BEGIN`, startedAt);
     try {
-      await browser.close();
+      await stop();
+      emitTeardown(`${component}_CLOSE_COMPLETE`, startedAt);
     } catch (error) {
       emitTeardown(`${component}_CLOSE_ERROR`, startedAt);
       throw error;
     }
-    emitTeardown(`${component}_CLOSE_COMPLETE`, startedAt);
   }
-  emitTeardown("VITE_CLOSE_BEGIN", startedAt);
-  try {
-    await server?.close();
-  } catch (error) {
-    emitTeardown("VITE_CLOSE_ERROR", startedAt);
-    throw error;
-  }
-  emitTeardown("VITE_CLOSE_COMPLETE", startedAt);
+  const outcomes = await Promise.allSettled([
+    ...Object.entries(browsers).map(([engine, browser]) =>
+      close(engine === "chromium" ? "CHROMIUM" : "WEBKIT", async () => {
+        await browser.close();
+        if (browser.isConnected()) throw new Error(engine + " remained connected after close");
+      }),
+    ),
+    close("VITE", async () => { await server?.close(); }),
+  ]);
+  const failures = outcomes.flatMap((result) => result.status === "rejected" ? [result.reason] : []);
+  if (failures.length) throw new AggregateError(failures, "Reception fixture cleanup failed");
   if (evidence) await writeFile(resolve(evidence, "browser-results.json"), JSON.stringify(results, null, 2) + "\n");
-});
+}, 45_000);
 
 const sizes = [[320, 740], [375, 812], [390, 844], [639, 900], [640, 900], [647, 900], [767, 900], [768, 1024], [834, 1112], [1023, 900], [1024, 900], [1366, 768], [1440, 900], [667, 320], [844, 390]];
 for (const engine of ["chromium", "webkit"]) for (const theme of ["light", "dark"] as const) {
