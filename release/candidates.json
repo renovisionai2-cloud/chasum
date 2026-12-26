@@ -18,8 +18,13 @@
     },
     {
       "sha": "87d93ae752761f06addd221c14dd4bc2ed6c70b2",
-      "status": "approved",
+      "status": "revoked",
       "expiresAt": "2026-12-26T19:37:42.470Z"
+    },
+    {
+      "sha": "244f82aaa09cc60d0f5ca1ba43aa408306c41928",
+      "status": "approved",
+      "expiresAt": "2026-12-27T03:30:49.672Z"
     }
   ]
 }
