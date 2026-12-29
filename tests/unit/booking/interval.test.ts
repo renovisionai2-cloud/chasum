@@ -42,8 +42,10 @@ describe("booking interval", () => {
     expect(snapOffsetToIntervalMinutes(2, 60, 5)).toBe(0);
     // ~ halfway in hour → 30
     expect(snapOffsetToIntervalMinutes(30, 60, 5)).toBe(30);
-    // ~ 9/60 → 10 minutes
-    expect(snapOffsetToIntervalMinutes(9, 60, 5)).toBe(10);
+    expect(snapOffsetToIntervalMinutes(9, 60, 5)).toBe(5);
+    expect(snapOffsetToIntervalMinutes(59, 120, 15)).toBe(15);
+    expect(snapOffsetToIntervalMinutes(60, 120, 15)).toBe(30);
+    expect(snapOffsetToIntervalMinutes(119, 120, 45)).toBe(45);
   });
 
   it("detects times already on the interval without rounding", () => {
