@@ -53,14 +53,25 @@ if (new URLSearchParams(window.location.search).get("fixture") === "dense") {
   appointments.push({ ...appointments[0], id: "dense-overlap", customer: { ...customer, name: "Overlapping Customer" },
     end_time: "2026-10-26T13:30:00Z", deposit_cents: 1000, notes: null });
 }
-let scope: LocationScope = { mode: "single", locationId: "loc" };
-const scopedAppointments = () => scope.mode === "single" && scope.locationId === "loc2" ? [] : appointments;
+const query = new URLSearchParams(window.location.search);
+const alignment = query.get("fixture") === "alignment";
+if (alignment) {
+  const template = appointments[0];
+  appointments.splice(0);
+  for (const [i, [start, end]] of [["22:40","23:10"], ["23:15","23:25"], ["23:30","00:00"]].entries()) {
+    appointments.push({ ...template, id: "visit" + i, location_id: "loc2", service: services[1], service_id: "svc2",
+      customer: { ...customer, name: "Visit " + i },
+      start_time: "2026-12-29T" + start + ":00Z", end_time: (i === 2 ? "2026-12-30T" : "2026-12-29T") + end + ":00Z" });
+  }
+}
+let scope: LocationScope = { mode: "single", locationId: alignment ? "loc2" : "loc" };
+const scopedAppointments = () => !alignment && scope.mode === "single" && scope.locationId === "loc2" ? [] : appointments;
 fixtureWindow.__fixtureActions = {
   getOrCreateBusiness: () => ({ id: "biz", timezone: "America/Toronto", currency: "cad" }),
   getLocations: () => locations,
   getLocationScope: () => scope,
   setLocationScope: (value: string) => { scope = value === "ALL" ? { mode: "all" } : { mode: "single", locationId: value }; },
-  getBookingIntervalMinutes: () => 30,
+  getBookingIntervalMinutes: () => alignment ? Number(query.get("interval") ?? 15) : 30,
   getAppointments: scopedAppointments,
   getOperatorServiceCatalog: () => services,
   getStaff: () => members,

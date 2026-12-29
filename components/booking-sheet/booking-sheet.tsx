@@ -618,7 +618,7 @@ function BookingSheetSession({
       : availLoading || (availability?.slots ?? []).some((s) => slotKey(s.start) === slotKey(slot)));
   const slotConflict =
     slot && !selectedSlotValid
-      ? "This time conflicts with employee hours, duration, or an existing booking."
+      ? "This start is unavailable. Check bookings, employee hours, duration and buffers, or choose another available time."
       : null;
 
   const needsNamedEmployee =
@@ -1280,9 +1280,7 @@ function handleStaffChange(id: string) {
               ? null
               : durationMinutes == null
                 ? "Duration is still loading for this service."
-                : slotConflict
-                  ? "Needs update"
-                  : null
+                : !serviceId ? null : availLoading ? "Checking availability…" : slotConflict
           }
           serviceName={
             offerType === "package" && selectedPackage

@@ -113,7 +113,7 @@ export function DayAppointmentCard({
         const nextHeight = timezone && day
           ? operationalPosition(appointment.start_time, next.toISOString(), day, timezone).height
           : ((next.getTime() - startEnd.getTime()) / 60000 / totalMinutes) * 100;
-        setPreviewHeight(Math.max(nextHeight, 3));
+        setPreviewHeight(nextHeight);
       }
     }
 
@@ -161,40 +161,40 @@ export function DayAppointmentCard({
         height: `${previewHeight ?? height}%`,
         left: `calc(${leftPct}% + 2px)`,
         width: `calc(${widthPct}% - 4px)`,
-        minHeight: "40px",
-        "--card-time-height": `${previewHeight ?? height}%`,
+        paddingBlock: duration < 20 ? 0 : undefined,
         ...getAppointmentBlockStyle(appointment.status, fillColor),
         backgroundColor: `color-mix(in oklab, ${fillColor} 9%, var(--card))`,
       } as CSSProperties}
       onClick={() => onSelect(appointment)}
       aria-label={`${[appointment.customer.name, appointment.service.name, `${startLabel} to ${endLabel}`, `${duration} minutes`, statusLabel, ...indicators].join(", ")}. Open appointment details`}
     >
-      <div className="flex items-start justify-between gap-1">
-        <span className="min-w-0 flex-1 break-words font-semibold">{appointment.customer.name}</span>
+      <div className={cn("flex items-start justify-between gap-1", duration < 20 && "pr-5 text-[10px] leading-4", duration < 10 && styles.tiny)}>
+        {duration < 20 && <span className="shrink-0">{startLabel}{duration >= 10 && `–${endLabel}`}</span>}
+        <span className="min-w-0 flex-1 truncate font-semibold">{appointment.customer.name}</span>
         {(paymentDue || hasNotes) && <span className="inline-flex shrink-0 items-center gap-1 text-[10px] leading-4" aria-hidden>
           {paymentDue && <span title="Payment due" className="rounded bg-warning/15 px-1 font-semibold">Due</span>}
           {hasNotes && <span title="Has notes" className="inline-flex h-4 items-center"><FileText className="size-3.5" /></span>}
         </span>}
-        <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+        {duration >= 20 && <ChevronRight className="size-3.5 shrink-0" aria-hidden />}
       </div>
-      <p className="flex flex-wrap gap-x-1 text-[11px] leading-4">
+      {duration >= 20 && <p className="flex flex-wrap gap-x-1 text-[11px] leading-4">
         {duration < 45 && <span className="text-[10px] font-medium capitalize">{statusLabel}</span>}
         <span>{startLabel}–{endLabel}</span><span>· {duration} min</span>
-      </p>
+      </p>}
       <p className="flex flex-wrap items-center gap-x-2 text-[11px] leading-4">
         {duration >= 45 && <span className="font-medium capitalize">{statusLabel}</span>}
       </p>
-      <p className={styles.service}>{appointment.service.name}</p>
+      {duration >= 45 && <p className="truncate">{appointment.service.name}</p>}
       {invalidResize && <span role="status">Unavailable or ambiguous local end time.</span>}
       {onResize && appointment.status !== "cancelled" ? (
         <span
           role="separator"
           aria-label="Resize duration"
-          className="absolute inset-x-0 bottom-0 flex h-3 cursor-ns-resize items-end justify-center rounded-b"
+          className="absolute right-0 bottom-0 flex h-2 w-5 cursor-ns-resize items-end justify-center rounded-b"
           onPointerDown={handleResizePointerDown}
           onClick={(ev) => ev.stopPropagation()}
         >
-          <span className="mb-0.5 h-0.5 w-8 rounded-full bg-foreground/30" />
+          <span className="mb-0.5 h-0.5 w-4 rounded-full bg-foreground/30" />
         </span>
       ) : null}
     </button>

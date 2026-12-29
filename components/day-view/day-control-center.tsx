@@ -195,7 +195,7 @@ function StaffColumn({
             date={date}
             hour={hour}
             intervalMinutes={intervalMinutes}
-            className="relative h-20 w-full border-b border-border/60 last:border-b-0"
+            className="block h-[120px] w-full shadow-[inset_0_-1px_var(--border)]"
             onClick={(slot) => onSelectSlot(slot, member.id)}
             onDrop={(slot, appointmentId) => {
               if (!appointmentId || !onReschedule) return;
@@ -310,14 +310,14 @@ export function DayControlCenter({
 
       <div className="flex w-max min-w-full">
         <div
-          className="sticky left-0 z-20 w-16 shrink-0 border-r border-border bg-card sm:w-20"
+          className="sticky left-0 z-30 w-16 shrink-0 border-r border-border bg-card sm:w-20"
           aria-hidden
         >
           <div className="sticky top-0 z-30 h-14 border-b border-border bg-card" />
           {hours.map((hour) => (
             <div
               key={hour}
-              className="flex h-20 items-start justify-end border-b border-border/60 px-1 pt-1.5 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground"
+              className="flex h-[120px] items-start justify-end border-b border-border/60 px-1 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground"
             >
               {formatTime(new Date(2024, 0, 1, hour))}
             </div>

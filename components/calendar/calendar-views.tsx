@@ -94,11 +94,11 @@ export function DayView({
         {hours.map((hour) => (
           <div
             key={hour}
-            className="flex border-b border-border/80 last:border-b-0"
+            className="flex shadow-[inset_0_-1px_var(--border)]"
           >
             <div
               className={cn(
-                "sticky left-0 z-10 border-r border-border bg-card px-2 py-5 text-right text-[11px] tabular-nums text-muted-foreground sm:text-xs",
+                "sticky left-0 z-10 border-r border-border bg-card px-2 text-right text-[11px] tabular-nums text-muted-foreground sm:text-xs",
                 TIME_COL,
               )}
             >
@@ -109,7 +109,7 @@ export function DayView({
               date={date}
               hour={hour}
               intervalMinutes={intervalMinutes}
-              className="relative min-h-[68px] w-full border-l border-transparent"
+              className="relative h-[120px] w-full border-l border-transparent"
               onClick={onSelectSlot}
               onDrop={(slot, appointmentId) => {
                 if (appointmentId && onReschedule) {
@@ -210,10 +210,10 @@ export function WeekView({
 
         <div className="relative">
           {hours.map((hour) => (
-            <div key={hour} className="flex border-b border-border/80 last:border-b-0">
+            <div key={hour} className="flex shadow-[inset_0_-1px_var(--border)]">
               <div
                 className={cn(
-                  "sticky left-0 z-10 border-r border-border bg-card px-2 py-4 text-right text-[11px] tabular-nums text-muted-foreground sm:text-xs",
+                  "sticky left-0 z-10 border-r border-border bg-card px-2 text-right text-[11px] tabular-nums text-muted-foreground sm:text-xs",
                   TIME_COL,
                 )}
               >
@@ -227,7 +227,7 @@ export function WeekView({
                   hour={hour}
                   intervalMinutes={intervalMinutes}
                   className={cn(
-                    "min-h-[56px] flex-1 border-l border-border/60",
+                    "h-[120px] flex-1 border-l border-border/60",
                     isOperationalDay(new Date(), day, timezone) && "bg-accent/10",
                   )}
                   onClick={onSelectSlot}

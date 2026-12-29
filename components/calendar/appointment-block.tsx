@@ -104,7 +104,7 @@ export function AppointmentBlock({
         const nextHeight = timezone && day
           ? operationalPosition(appointment.start_time, next.toISOString(), day, timezone).height
           : ((next.getTime() - startEnd.getTime()) / 60000 / totalMinutes) * 100;
-        setPreviewHeight(Math.max(nextHeight, 3));
+        setPreviewHeight(nextHeight);
       }
     }
 
@@ -137,7 +137,7 @@ export function AppointmentBlock({
       onDragEnd={handleDragEnd}
       title={`${appointment.customer.name} · ${appointment.service.name} · ${startLabel}–${endLabel}${appointment.staff?.name ? ` · ${appointment.staff.name}` : ""}`}
       className={cn(
-        "pointer-events-auto absolute overflow-hidden rounded-[0.55rem] border border-white/20 px-1.5 py-1 text-left text-white shadow-sm transition-[box-shadow,opacity,transform] hover:z-20 hover:scale-[1.01] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "pointer-events-auto absolute overflow-hidden rounded-[0.55rem] border border-white/20 px-1.5 py-1 text-left text-white shadow-sm transition-[box-shadow,opacity,transform] hover:z-20 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         compact ? "text-[10px] leading-tight" : "text-xs",
         draggable &&
           appointment.status !== "cancelled" &&
@@ -149,27 +149,33 @@ export function AppointmentBlock({
         height: `${previewHeight ?? height}%`,
         left: `calc(${leftPct}% + 2px)`,
         width: `calc(${widthPct}% - 4px)`,
-        minHeight: compact ? "24px" : "34px",
+        paddingBlock: height < 3 ? 0 : undefined,
         ...getAppointmentBlockStyle(appointment.status, fillColor),
       }}
       onClick={() => onSelect(appointment)}
       aria-label={`${appointment.customer.name}, ${appointment.service.name}, ${startLabel}`}
     >
-      <p className="truncate font-semibold tracking-tight">
-        {appointment.customer.name}
-      </p>
-      {compact ? (
-        <p className="truncate opacity-90">
-          {startLabel}
-          {appointment.service?.name ? ` · ${appointment.service.name}` : ""}
-        </p>
+      {height < 3 ? (
+        <p className="truncate text-[10px] leading-none">{startLabel} · {appointment.customer.name}</p>
       ) : (
         <>
-          <p className="truncate opacity-95">{appointment.service.name}</p>
-          <p className="truncate text-[10px] opacity-80">
-            {startLabel}–{endLabel}
-            {appointment.staff?.name ? ` · ${appointment.staff.name}` : ""}
+          <p className="truncate font-semibold tracking-tight">
+            {appointment.customer.name}
           </p>
+          {compact ? (
+            <p className="truncate opacity-90">
+              {startLabel}
+              {appointment.service?.name ? ` · ${appointment.service.name}` : ""}
+            </p>
+          ) : (
+            <>
+              <p className="truncate opacity-95">{appointment.service.name}</p>
+              <p className="truncate text-[10px] opacity-80">
+                {startLabel}–{endLabel}
+                {appointment.staff?.name ? ` · ${appointment.staff.name}` : ""}
+              </p>
+            </>
+          )}
         </>
       )}
       {invalidResize && <span role="status">Unavailable or ambiguous local end time.</span>}
@@ -177,7 +183,7 @@ export function AppointmentBlock({
         <span
           role="separator"
           aria-label="Resize duration"
-          className="absolute inset-x-0 bottom-0 flex h-3 cursor-ns-resize items-end justify-center rounded-b bg-gradient-to-t from-black/30 to-transparent"
+          className="absolute right-0 bottom-0 flex h-2 w-9 cursor-ns-resize items-end justify-center rounded-b bg-gradient-to-t from-black/30 to-transparent"
           onPointerDown={handleResizePointerDown}
           onClick={(ev) => ev.stopPropagation()}
         >
@@ -317,8 +323,8 @@ export function TimeSlotDropZone({
   const ghostTop =
     hoverMinutes == null
       ? null
-      : Math.min(92, Math.max(2, (hoverMinutes / 60) * 100));
-  const ghostHeight = Math.max(6, (intervalMinutes / 60) * 100);
+      : (hoverMinutes / 60) * 100;
+  const ghostHeight = (Math.min(intervalMinutes, 60 - (hoverMinutes ?? 0)) / 60) * 100;
 
   return (
     <button
@@ -349,14 +355,14 @@ export function TimeSlotDropZone({
           aria-hidden
         />
       )}
-      {/* Subtle mid-hour mark only when interval divides the hour evenly into halves */}
-      {60 % intervalMinutes === 0 && intervalMinutes < 60 ? (
+      {Array.from({ length: intervalMinutes > 0 ? Math.ceil(60 / intervalMinutes) - 1 : 0 }, (_, i) => (
         <span
-          className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border/40"
-          style={{ top: "50%" }}
+          key={i}
+          className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border/60"
+          style={{ top: ((i + 1) * intervalMinutes / 60) * 100 + "%" }}
           aria-hidden
         />
-      ) : null}
+      ))}
     </button>
   );
 }

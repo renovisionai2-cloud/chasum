@@ -25,6 +25,11 @@
       "sha": "244f82aaa09cc60d0f5ca1ba43aa408306c41928",
       "status": "approved",
       "expiresAt": "2026-12-27T03:30:49.672Z"
+    },
+    {
+      "sha": "4352b37cce7caa1b30fecf368e3983d07f42fa17",
+      "status": "approved",
+      "expiresAt": "2026-12-30T01:00:00Z"
     }
   ]
 }
