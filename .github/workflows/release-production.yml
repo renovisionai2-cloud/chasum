@@ -100,6 +100,7 @@ jobs:
         with:
           ref: ${{ needs.preflight.outputs.sha }}
           path: source
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Verify exact source
