@@ -101,8 +101,8 @@ export function bookingIntervalLabel(minutes: number): string {
 }
 
 /**
- * Snap a Y-offset within an hour row to the nearest interval boundary.
- * Returns minutes past the hour (0 … 60-interval).
+ * Snap a Y-offset within an hour row to the start of the containing interval.
+ * Returns minutes past the hour (0 … 59).
  */
 export function snapOffsetToIntervalMinutes(
   offsetY: number,
@@ -111,11 +111,8 @@ export function snapOffsetToIntervalMinutes(
 ): number {
   const interval = normalizeBookingIntervalMinutes(intervalMinutes);
   if (height <= 0) return 0;
-  const ratio = Math.min(1, Math.max(0, offsetY / height));
-  const rawMinutes = ratio * 60;
-  const snapped = Math.round(rawMinutes / interval) * interval;
-  if (snapped >= 60) return 60 - interval;
-  return Math.max(0, snapped);
+  const minute = Math.min(59, Math.max(0, (offsetY * 60) / height));
+  return Math.floor(minute / interval) * interval;
 }
 
 /** Snap a Date's minutes/seconds to the configured interval (keeps hour). */

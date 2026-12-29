@@ -103,7 +103,7 @@ export function BookingSummaryCard({
       </div>
       {conflictMessage ? (
         <p className="mt-2 text-[11px] font-medium text-amber-800 dark:text-amber-200">
-          Needs update
+          {conflictMessage}
         </p>
       ) : null}
     </section>
